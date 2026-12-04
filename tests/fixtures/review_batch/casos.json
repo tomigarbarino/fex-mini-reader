@@ -1,0 +1,461 @@
+[
+  {
+    "id": "G01-ars-simple",
+    "description": "Factura ARS completa con una línea.",
+    "file": "buenas/G01-ars-simple.pdf",
+    "group": "happy",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910001",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "item_count": 1
+    },
+    "expectedDiagnostics": [],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910001",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "G02-usd-explicito",
+    "description": "Factura USD con moneda impresa y total inequívoco.",
+    "file": "buenas/G02-usd-explicito.pdf",
+    "group": "happy",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910002",
+      "date": "2026-12-04",
+      "currency": "USD",
+      "total_amount": 1210,
+      "item_count": 1
+    },
+    "expectedDiagnostics": [],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910002",
+      "date": "2026-12-04",
+      "currency": "USD",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "G03-eur-explicito",
+    "description": "Factura en EUR. El extractor debe conservar la moneda del documento.",
+    "file": "buenas/G03-eur-explicito.pdf",
+    "group": "happy",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910003",
+      "date": "2026-12-04",
+      "currency": "EUR",
+      "total_amount": 1210,
+      "item_count": 1
+    },
+    "expectedDiagnostics": [],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910003",
+      "date": "2026-12-04",
+      "currency": "EUR",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "G04-dos-fechas",
+    "description": "Fecha de emisión y vencimiento distintos; dos líneas coherentes.",
+    "file": "buenas/G04-dos-fechas.pdf",
+    "group": "happy",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910004",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "item_count": 2
+    },
+    "expectedDiagnostics": [],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910004",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Servicios de soporte",
+          "quantity": 2,
+          "unit_price": 300,
+          "amount": 600
+        },
+        {
+          "description": "Licencia mensual",
+          "quantity": 1,
+          "unit_price": 400,
+          "amount": 400
+        }
+      ]
+    },
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "G05-pdf-escaneado",
+    "description": "Factura válida como PDF de imagen; recorre OCR de Windows.",
+    "file": "buenas/G05-pdf-escaneado.pdf",
+    "group": "happy",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910005",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "item_count": 1
+    },
+    "expectedDiagnostics": [],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09910005",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "A01-pdf-truncado",
+    "description": "Cabecera PDF con el archivo truncado; debe fallar en la carga.",
+    "file": "adversas/A01-pdf-truncado.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 422,
+    "handling": "reject_upload",
+    "providerCuit": null,
+    "referenceFields": {},
+    "expectedDiagnostics": [],
+    "simulatedBaseline": null,
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "A02-pagina-en-blanco",
+    "description": "PDF válido con página en blanco; no hay nada para convertir.",
+    "file": "adversas/A02-pagina-en-blanco.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 422,
+    "handling": "reject_upload",
+    "providerCuit": null,
+    "referenceFields": {},
+    "expectedDiagnostics": [],
+    "simulatedBaseline": null,
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "A03-sin-cuit-emisor",
+    "description": "Aparece el CUIT del receptor y falta el del emisor; requiere confirmación.",
+    "file": "adversas/A03-sin-cuit-emisor.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 200,
+    "handling": "review_issuer",
+    "providerCuit": null,
+    "referenceFields": {
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09920003"
+    },
+    "expectedDiagnostics": [
+      "issuer_cuit_missing"
+    ],
+    "simulatedBaseline": null,
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "A04-sin-total",
+    "description": "Falta el total y se desconoce el tratamiento fiscal; no completar por inferencia.",
+    "file": "adversas/A04-sin-total.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "total_amount": null
+    },
+    "expectedDiagnostics": [
+      "total_missing_in_document",
+      "extracted_total_missing"
+    ],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09920004",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": null,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": [
+      "extracted_total_missing"
+    ]
+  },
+  {
+    "id": "A05-fecha-imposible",
+    "description": "Fecha impresa 31 de febrero; debe quedar señalada para revisión.",
+    "file": "adversas/A05-fecha-imposible.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "total_amount": 1210
+    },
+    "expectedDiagnostics": [
+      "invalid_issue_date"
+    ],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09920005",
+      "date": "2026-02-31",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": [
+      "invalid_issue_date"
+    ]
+  },
+  {
+    "id": "A06-simbolo-ambiguo",
+    "description": "Solo aparece el símbolo de pesos o dólares; revisar la moneda.",
+    "file": "adversas/A06-simbolo-ambiguo.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "total_amount": 1210
+    },
+    "expectedDiagnostics": [
+      "currency_ambiguous"
+    ],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09920006",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "A07-moneda-de-referencia",
+    "description": "ARS es la moneda del comprobante; USD aparece en la cotización.",
+    "file": "adversas/A07-moneda-de-referencia.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "currency": "ARS",
+      "total_amount": 1210
+    },
+    "expectedDiagnostics": [
+      "multiple_currency_markers"
+    ],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09920007",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "A08-aritmetica-inconsistente",
+    "description": "La cantidad por precio no coincide con el importe impreso.",
+    "file": "adversas/A08-aritmetica-inconsistente.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "total_amount": 1331
+    },
+    "expectedDiagnostics": [
+      "line_arithmetic_mismatch"
+    ],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09920008",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1331,
+      "line_items": [
+        {
+          "description": "Servicio técnico",
+          "quantity": 3,
+          "unit_price": 500,
+          "amount": 1100
+        }
+      ]
+    },
+    "expectedReviewRequired": []
+  },
+  {
+    "id": "A09-dos-totales",
+    "description": "El comprobante trae dos totales diferentes sin aclaración.",
+    "file": "adversas/A09-dos-totales.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "currency": "ARS"
+    },
+    "expectedDiagnostics": [
+      "conflicting_printed_totals"
+    ],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-09920009",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": [
+      "conflicting_printed_totals"
+    ]
+  },
+  {
+    "id": "A10-cuit-cruzado",
+    "description": "El receptor aparece primero; el basal simulado confunde al receptor con el emisor.",
+    "file": "adversas/A10-cuit-cruzado.pdf",
+    "group": "adverse",
+    "expectedUploadStatus": 200,
+    "handling": "compare",
+    "providerCuit": "30707551520",
+    "referenceFields": {
+      "provider_cuit": "30707551520"
+    },
+    "expectedDiagnostics": [
+      "provider_cuit_mismatch"
+    ],
+    "simulatedBaseline": {
+      "provider_name": "Nexo Sur Demo S.A.",
+      "provider_cuit": "30000000007",
+      "invoice_number": "0004-09920010",
+      "date": "2026-12-04",
+      "currency": "ARS",
+      "total_amount": 1210,
+      "line_items": [
+        {
+          "description": "Soporte de plataforma",
+          "quantity": 2,
+          "unit_price": 500,
+          "amount": 1000
+        }
+      ]
+    },
+    "expectedReviewRequired": [
+      "provider_cuit_mismatch"
+    ]
+  }
+]

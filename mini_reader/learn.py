@@ -49,6 +49,10 @@ def learn_from_corrections(
 
     The optional client keeps the original interface. Learning uses no API calls.
     """
+    scopes = {(pair.organization_id, pair.client_id) for pair in pairs}
+    if len(scopes) > 1 or any(bool(organization) != bool(client) for organization, client in scopes):
+        raise ValueError("learn_from_corrections requires pairs from one complete account scope")
+
     unique_pairs: dict[int, InvoiceSnapshotPair] = {}
     conflicts: set[int] = set()
     for pair in pairs:

@@ -27,6 +27,10 @@ _INVOICE_TEXT = re.compile(r"\b(?:factura|comprobante|importe\s+total|cuit)\b", 
 class DocumentReadError(Exception):
     """A safe, actionable message about a local document."""
 
+    def __init__(self, message: str, code: str = "document_unreadable"):
+        super().__init__(message)
+        self.code = code
+
 
 def detected_cuits(text: str) -> list[str]:
     matches = [*_CUIT_IN_TEXT.findall(text), *_DASHED_CUIT.findall(text)]
@@ -36,14 +40,14 @@ def detected_cuits(text: str) -> list[str]:
 def read_document(upload: FileStorage) -> tuple[str, str]:
     extension = Path(upload.filename or "").suffix.lower()
     if extension not in SUPPORTED_EXTENSIONS:
-        raise DocumentReadError("Elegí un archivo PDF, PNG, JPG o TXT.")
+        raise DocumentReadError("Elegí un archivo PDF, PNG, JPG o TXT.", "unsupported_file")
 
     with TemporaryDirectory(prefix="fex-document-") as folder:
         document = Path(folder) / f"invoice{extension}"
         upload.save(document)
         size = document.stat().st_size
         if not size or size > MAX_FILE_SIZE:
-            raise DocumentReadError("El archivo está vacío o supera los 20 MB.")
+            raise DocumentReadError("El archivo está vacío o supera los 20 MB.", "file_size_invalid")
 
         if extension == ".pdf":
             text, method = _read_pdf(document)
@@ -59,9 +63,9 @@ def read_document(upload: FileStorage) -> tuple[str, str]:
 
     text = text.strip()
     if not text or "\0" in text:
-        raise DocumentReadError("No encontré texto legible. Podés pegar el OCR manualmente.")
+        raise DocumentReadError("No encontré texto legible. Podés pegar el OCR manualmente.", "ocr_empty")
     if len(text) > MAX_TEXT_LENGTH:
-        raise DocumentReadError("El texto supera los 80.000 caracteres. Cargá una factura individual.")
+        raise DocumentReadError("El texto supera los 80.000 caracteres. Cargá una factura individual.", "ocr_too_large")
     return text, method
 
 
@@ -72,7 +76,7 @@ def _read_pdf(document: Path) -> tuple[str, str]:
         raise DocumentReadError("No pude determinar cuántas páginas tiene el PDF.")
     page_count = int(page_count_match.group(1))
     if not 1 <= page_count <= MAX_PAGES:
-        raise DocumentReadError(f"El PDF debe tener entre 1 y {MAX_PAGES} páginas.")
+        raise DocumentReadError(f"El PDF debe tener entre 1 y {MAX_PAGES} páginas.", "pdf_page_limit")
 
     text = _run("pdftotext", ["-layout", "-enc", "UTF-8", str(document), "-"])
     pages = text.split("\f")[:page_count]
@@ -109,7 +113,7 @@ def _run(program: str, args: list[str]) -> str:
             if neighbor.is_file():
                 executable = str(neighbor)
     if not executable:
-        raise DocumentReadError(f"No encontré {program} para leer el archivo. Podés pegar el OCR.")
+        raise DocumentReadError(f"No encontré {program} para leer el archivo. Podés pegar el OCR.", "ocr_dependency_missing")
 
     try:
         result = subprocess.run(
@@ -117,7 +121,7 @@ def _run(program: str, args: list[str]) -> str:
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
     except (OSError, subprocess.TimeoutExpired):
-        raise DocumentReadError("La lectura local tardó demasiado o no pudo iniciarse. Podés pegar el OCR.") from None
+        raise DocumentReadError("La lectura local tardó demasiado o no pudo iniciarse. Podés pegar el OCR.", "ocr_execution_failed") from None
     if result.returncode:
         raise DocumentReadError("No pude leer el archivo. Revisá que abra correctamente o pegá el OCR.")
     return result.stdout.decode("utf-8", errors="replace")

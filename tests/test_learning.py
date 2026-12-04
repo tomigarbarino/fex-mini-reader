@@ -25,7 +25,12 @@ class LearningTests(unittest.TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.rules_path = Path(directory.name) / "state" / "rules.json"
-        env = patch.dict(os.environ, {"FEX_LEARNING_RULES_PATH": str(self.rules_path)})
+        env = patch.dict(os.environ, {
+            "FEX_LEARNING_RULES_PATH": str(self.rules_path),
+            "FEX_KNOWLEDGE_DB_PATH": str(self.rules_path.with_suffix(".sqlite3")),
+            "FEX_ORGANIZATION_ID": "test-org",
+            "FEX_CLIENT_ID": "test-client",
+        })
         env.start()
         self.addCleanup(env.stop)
         os.environ.pop("ANTHROPIC_API_KEY", None)
@@ -140,12 +145,23 @@ class LearningTests(unittest.TestCase):
                     outputs.append(response.get_json())
                 return outputs
 
-        with patch("mini_reader.main.get_client", return_value=fake_client) as model_client:
+        scoped_pairs = [
+            pair.model_copy(update={
+                "organization_id": "test-org", "client_id": "test-client",
+                "input_id": f"input-{pair.invoice_id}",
+            })
+            for pair in self.pairs
+        ]
+        with (
+            patch("mini_reader.main.get_client", return_value=fake_client) as model_client,
+            patch("mini_reader.main.load_all_snapshot_pairs", return_value=[*self.pairs, *scoped_pairs]),
+        ):
             baseline = run_reader()
             response = learner.post("/")
             self.assertEqual(response.status_code, 200)
             batch = response.get_json()
             self.assertEqual(batch["rules_published"], {"provider_name": 1, "currency": 1})
+            self.assertEqual(batch["knowledge"]["processedInputs"], 4)
             state = self.rules_path.read_bytes()
             self.assertEqual(learner.post("/").get_json(), batch)
             self.assertEqual(self.rules_path.read_bytes(), state)

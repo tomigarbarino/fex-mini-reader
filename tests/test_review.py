@@ -9,8 +9,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from mini_reader.corrections import save_rules
-from mini_reader.learn import learn_from_corrections
+from mini_reader.knowledge import index_approved_inputs
 from mini_reader.review import _FIXTURE_PATH, app
 from mini_reader.snapshots import load_all_snapshot_pairs
 
@@ -25,12 +24,21 @@ class ReviewTests(unittest.TestCase):
         env = patch.dict(os.environ, {
             "ANTHROPIC_API_KEY": "",
             "FEX_ANTHROPIC_MODEL": "",
-            "FEX_LEARNING_RULES_PATH": str(Path(directory.name) / "rules.json"),
+            "FEX_ORGANIZATION_ID": "review-tests",
+            "FEX_CLIENT_ID": "test-client",
+            "FEX_KNOWLEDGE_DB_PATH": str(Path(directory.name) / "knowledge.sqlite3"),
+            "FEX_DEMO_KNOWLEDGE_DB_PATH": str(Path(directory.name) / "demo.sqlite3"),
         })
         env.start()
         self.addCleanup(env.stop)
-        rules = learn_from_corrections(None, load_all_snapshot_pairs())["rules"]
-        save_rules(rules)
+        index_approved_inputs([
+            pair.model_copy(update={
+                "organization_id": "review-tests",
+                "client_id": "test-client",
+                "input_id": f"test-{pair.invoice_id}",
+            })
+            for pair in load_all_snapshot_pairs()
+        ])
 
     def test_uploaded_text_and_unique_cuit_candidates(self):
         text = "FACTURA B\nCUIT: 30-70755152-0\nCUIT receptor: 30999119685\nC.U.I.T. 30707551520"
@@ -81,6 +89,16 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(result["corrected"], self.sample["expected"])
         create_message.assert_called_once()
         self.assertEqual(create_message.call_args.kwargs["model"], "test-model")
+
+    def test_compare_cannot_switch_accounts_with_the_payload(self):
+        payload = {
+            **self.sample["request"], "baselineJson": json.dumps(self.sample["baseline"]),
+            "organizationId": "review-tests", "clientId": "test-client",
+        }
+        with patch.dict(os.environ, {"FEX_CLIENT_ID": "another-client"}):
+            result = self.browser.post("/api/compare", json=payload).get_json()
+        self.assertEqual(result["corrected"], self.sample["baseline"])
+        self.assertEqual(result["changedFields"], [])
 
     def test_live_requires_credentials_and_manual_rejects_invalid_json(self):
         payload = self.sample["request"]

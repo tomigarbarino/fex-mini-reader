@@ -3,7 +3,8 @@ from __future__ import annotations
 from anthropic import Anthropic
 
 from .claude import query_claude
-from .corrections import apply_corrections, load_rules
+from .corrections import apply_corrections
+from .knowledge import configured_scope, retrieve_rules
 from .prompts import build_system_prompt
 from .schemas import ExtractedInvoice
 
@@ -20,13 +21,15 @@ def extract_invoice(
         client: Anthropic client.
         document_text: raw OCR text of the invoice.
         provider_cuit: provider CUIT, resolved earlier in the pipeline.
-        client_cuit: client fiscal identifier received for caller compatibility.
+        client_cuit: fiscal identifier received for compatibility. Account scope
+            comes from trusted application context.
 
     Returns:
         The extracted invoice.
     """
     invoice = extract_baseline_invoice(client, document_text, provider_cuit)
-    return apply_corrections(invoice, document_text, provider_cuit, load_rules())
+    rules = retrieve_rules(configured_scope(), provider_cuit)
+    return apply_corrections(invoice, document_text, provider_cuit, rules)
 
 
 def extract_baseline_invoice(

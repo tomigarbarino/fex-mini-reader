@@ -89,6 +89,9 @@ class InvoiceSnapshotPair(BaseModel):
     """
 
     invoice_id: int
+    organization_id: str | None = None
+    client_id: str | None = None
+    input_id: str | None = None
     v1: InvoiceSnapshotData  # version 1 — reader output
     v2: InvoiceSnapshotData  # version 2 — after user correction + approval
 

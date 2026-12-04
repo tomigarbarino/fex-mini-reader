@@ -19,10 +19,22 @@ const error = get("error");
 const rowHolder = get("result-rows");
 const resultsGrid = get("results-grid");
 const manual = get("manual");
+const reviewDialog = get("review-dialog");
+const reviewLabels = {
+  invalid_issue_date: "Fecha de emisión inválida",
+  provider_cuit_mismatch: "CUIT extraído distinto del emisor confirmado",
+  extracted_total_missing: "La extracción quedó sin total",
+  conflicting_printed_totals: "La factura tiene más de un total posible",
+  non_finite_amount: "Importe numérico inválido",
+};
+const exampleClient = get("example-client");
 const exampleButtons = [...document.querySelectorAll("[data-example]")];
 let liveReady = false;
 let busy = false;
-let hasPublishedRules = null;
+let lastExample = "";
+let scope = null;
+let flowId = crypto.randomUUID();
+let dialogFocus;
 
 async function call(url, options) {
   const response = await fetch(url, { cache: "no-store", ...options });
@@ -38,18 +50,39 @@ function showError(message = "") {
   error.hidden = !message;
 }
 
+function showDialog(title, detail, { focus, action = "Volver", issues = [] } = {}) {
+  get("dialog-title").textContent = title;
+  get("dialog-detail").textContent = detail;
+  get("dialog-action").textContent = action;
+  const list = get("dialog-issues");
+  list.replaceChildren(...issues.map((issue) => {
+    const item = document.createElement("li");
+    item.textContent = reviewLabels[issue] || issue;
+    return item;
+  }));
+  list.hidden = !issues.length;
+  dialogFocus = focus;
+  if (!reviewDialog.open) reviewDialog.showModal();
+}
+
+reviewDialog.addEventListener("close", () => {
+  dialogFocus?.focus();
+  dialogFocus = undefined;
+});
+
 function updateControls() {
   const useJson = Boolean(pastedBaseline());
   const validCuit = /^(?:[0-9]{11}|[0-9]{2}-[0-9]{8}-[0-9])$/.test(cuit.value.trim());
   compare.disabled = busy || (!liveReady && !useJson) || !validCuit || !ocr.value.trim();
   compare.textContent = useJson ? "Comparar JSON" : "Comparar extracción";
   get("file-select").disabled = busy;
+  exampleClient.disabled = busy;
   for (const field of [ocr, cuit, baseline]) field.readOnly = busy;
   for (const button of exampleButtons) button.disabled = busy;
   for (const button of get("candidate-options").children) button.disabled = busy;
 
   const notes = [];
-  if (hasPublishedRules === false) notes.push("Para una factura propia, ejecutá el batch para publicar las reglas.");
+  if (scope) notes.push("Cuenta activa: " + scope.organizationId + " / " + scope.clientId + ".");
   if (useJson) notes.push("El JSON se compara en esta computadora.");
   else if (liveReady) notes.push("Al comparar, el texto y el CUIT se envían a Claude.");
   else notes.push("Probá un ejemplo o pegá una extracción JSON.");
@@ -60,7 +93,7 @@ function pastedBaseline() {
   return manual.open ? baseline.value.trim() : "";
 }
 
-async function perform(action) {
+async function perform(action, failure = {}) {
   if (busy) return;
   busy = true;
   showError();
@@ -69,11 +102,14 @@ async function perform(action) {
   try {
     await action();
   } catch (err) {
-    showError(err.message || "No se pudo conectar con Mini Reader.");
+    const message = err.message || "No se pudo conectar con Mini Reader.";
+    showError(message);
+    showDialog(failure.title || "No se pudo completar la operación", message, failure);
   } finally {
     busy = false;
     resultsGrid.setAttribute("aria-busy", "false");
     updateControls();
+    document.dispatchEvent(new Event("fex:operation"));
   }
 }
 
@@ -129,7 +165,7 @@ function draw(data = {}) {
   count.textContent = changes.size === 1 ? "1 cambio" : changes.size + " cambios";
   const detail = get("result-detail");
   if (data.mode === "example") {
-    detail.textContent = "Ejemplo sintético";
+    detail.textContent = data.exampleClient ? "Ejemplo sintético · " + data.exampleClient : "Ejemplo sintético";
   } else if (data.mode === "manual") {
     detail.textContent = "Comparación a partir del JSON que pegaste.";
   } else if (data.mode === "live") {
@@ -140,11 +176,12 @@ function draw(data = {}) {
   const result = get("result-status");
   result.hidden = !data.mode || changes.size > 0;
   result.textContent = data.hasRulesForProvider
-    ? "Las reglas no produjeron cambios para este texto."
-    : "No hay reglas publicadas para ese CUIT.";
+    ? "Las reglas de la cuenta no produjeron cambios para este texto."
+    : "La cuenta seleccionada no tiene reglas para ese CUIT.";
+  document.dispatchEvent(new CustomEvent("fex:diagnostics", { detail: data.diagnostics || [] }));
 }
 
-function showCuits(candidates) {
+function showCuits(candidates, issuerMissing = false) {
   const options = candidates.map((value) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -154,16 +191,21 @@ function showCuits(candidates) {
     return button;
   });
   get("candidate-options").replaceChildren(...options);
-  get("candidates").hidden = candidates.length < 2;
-  cuit.value = candidates.length === 1 ? candidates[0] : "";
+  get("candidates").hidden = !candidates.length || (candidates.length < 2 && !issuerMissing);
+  cuit.value = candidates.length === 1 && !issuerMissing ? candidates[0] : "";
 }
 
 function readUpload(upload) {
   if (!upload || busy) return;
   if (upload.size > 20 * 1024 * 1024) {
     showError("El archivo supera el límite de 20 MB.");
+    showDialog("No se pudo cargar la factura", "El archivo supera el límite de 20 MB.", {
+      focus: get("file-select"), action: "Volver a la carga",
+    });
     return;
   }
+  lastExample = "";
+  flowId = crypto.randomUUID();
   draw();
   return perform(async () => {
     const status = get("read-status");
@@ -176,15 +218,22 @@ function readUpload(upload) {
     const form = new FormData();
     form.set("file", upload);
     try {
-      const data = await call("/api/document", { method: "POST", body: form });
+      const data = await call("/api/document", { method: "POST", headers: { "X-FEX-Flow-ID": flowId }, body: form });
       ocr.value = data.documentText;
-      showCuits(data.candidates);
-      status.textContent = data.method + " · Revisá el texto y el CUIT.";
+      showCuits(data.candidates, data.issuerMissing);
+      status.textContent = data.method + (data.issuerMissing
+        ? " · No identifiqué el CUIT del emisor. Confirmalo con el comprobante."
+        : " · Revisá el texto y el CUIT.");
+      if (data.issuerMissing) {
+        showDialog("Falta el CUIT del emisor", "Confirmá el CUIT del emisor en el comprobante para poder comparar.", {
+          focus: cuit, action: "Identificar emisor",
+        });
+      }
     } catch (err) {
       status.hidden = true;
       throw err;
     }
-  });
+  }, { title: "No se pudo cargar la factura", focus: get("file-select"), action: "Volver a la carga" });
 }
 
 get("file-select").addEventListener("click", () => file.click());
@@ -203,7 +252,10 @@ dropzone.addEventListener("drop", (event) => {
 
 function runExample(kind) {
   return perform(async () => {
-    const data = await call("/api/example/" + kind);
+    flowId = crypto.randomUUID();
+    const client = exampleClient.value;
+    const data = await call("/api/example/" + kind + "?client=" + client, { headers: { "X-FEX-Flow-ID": flowId } });
+    lastExample = kind;
     baseline.value = "";
     manual.open = false;
     ocr.value = data.documentText;
@@ -217,8 +269,11 @@ function runExample(kind) {
 for (const button of exampleButtons) {
   button.addEventListener("click", () => runExample(button.dataset.example));
 }
+exampleClient.addEventListener("change", () => {
+  if (lastExample) runExample(lastExample);
+});
 for (const input of [ocr, cuit, baseline]) {
-  input.addEventListener("input", () => { draw(); updateControls(); });
+  input.addEventListener("input", () => { lastExample = ""; draw(); updateControls(); });
 }
 manual.addEventListener("toggle", () => {
   if (baseline.value.trim()) draw();
@@ -227,10 +282,11 @@ manual.addEventListener("toggle", () => {
 
 get("compare-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  const json = pastedBaseline();
   perform(async () => {
+    lastExample = "";
     draw();
     const payload = { documentText: ocr.value, providerCuit: cuit.value };
-    const json = pastedBaseline();
     if (json) payload.baselineJson = json;
     const status = get("result-status");
     status.textContent = json ? "Aplicando las reglas…" : "Extrayendo con Claude…";
@@ -238,14 +294,23 @@ get("compare-form").addEventListener("submit", (event) => {
     try {
       const data = await call("/api/compare", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-FEX-Flow-ID": flowId },
         body: JSON.stringify(payload),
       });
       draw(data);
+      if (data.reviewRequired?.length) {
+        showDialog("La factura requiere revisión", "Comprobá estos campos antes de usar el resultado.", {
+          issues: data.reviewRequired, focus: get("results-title"), action: "Ver comparación",
+        });
+      }
     } catch (err) {
       status.hidden = true;
       throw err;
     }
+  }, {
+    title: "No se pudo completar la comparación",
+    action: json ? "Editar JSON" : "Volver a la factura",
+    focus: json ? baseline : ocr,
   });
 });
 
@@ -253,7 +318,7 @@ draw();
 updateControls();
 call("/api/status").then((data) => {
   liveReady = data.liveReady;
-  hasPublishedRules = data.hasPublishedRules;
+  scope = data.scope;
   const connection = get("connection");
   connection.textContent = liveReady ? "Claude configurado" : "Claude sin configurar";
   connection.classList.toggle("ready", liveReady);

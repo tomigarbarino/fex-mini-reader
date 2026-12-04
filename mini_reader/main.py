@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sqlite3
 from http import HTTPStatus
 from typing import Any
 
@@ -10,6 +11,7 @@ import functions_framework
 from .claude import get_client
 from .corrections import save_rules
 from .extract import extract_invoice
+from .knowledge import index_approved_inputs
 from .learn import learn_from_corrections
 from .snapshots import load_all_snapshot_pairs
 
@@ -51,11 +53,15 @@ def improve_extraction_from_corrections(request: Any) -> tuple[dict[str, Any], i
         return {"errorMsg": "learning requires POST"}, HTTPStatus.METHOD_NOT_ALLOWED
 
     pairs = load_all_snapshot_pairs()
-    result = learn_from_corrections(None, pairs)
+    fixture_pairs = [
+        pair for pair in pairs if not (pair.organization_id or pair.client_id or pair.input_id)
+    ]
+    result = learn_from_corrections(None, fixture_pairs)
     rules = result["rules"]
     try:
+        knowledge = index_approved_inputs(pairs)
         save_rules(rules)
-    except OSError:
+    except (OSError, sqlite3.Error):
         logger.exception("learning-publication-failed")
         return {"errorMsg": "could not publish learning rules"}, HTTPStatus.SERVICE_UNAVAILABLE
 
@@ -65,7 +71,7 @@ def improve_extraction_from_corrections(request: Any) -> tuple[dict[str, Any], i
         "currency": sum(len(transitions) for transitions in rules.currencies.values()),
     }
     logger.info("learning-job-finished", extra={"counts": counts, "rule_counts": rule_counts})
-    return {"status": "ok", **counts, "rules_published": rule_counts}, HTTPStatus.OK
+    return {"status": "ok", **counts, "rules_published": rule_counts, "knowledge": knowledge}, HTTPStatus.OK
 
 
 def process_request_inputs(request: Any) -> dict[str, Any]:

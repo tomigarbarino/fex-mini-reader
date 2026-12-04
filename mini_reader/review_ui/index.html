@@ -8,6 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/ui/review.css">
   <script src="/ui/review.js" defer></script>
+  <script src="/ui/observability.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -70,7 +71,7 @@
       <section class="panel results-panel" aria-labelledby="results-title">
         <div class="panel-heading result-heading">
           <div>
-            <h2 id="results-title">Comparación</h2>
+            <h2 id="results-title" tabindex="-1">Comparación</h2>
             <p id="result-detail">Una misma extracción de Claude para las dos columnas.</p>
           </div>
           <span class="tag count" id="change-count" hidden></span>
@@ -79,6 +80,11 @@
         <div class="sample-bar">
           <span>Probar un ejemplo</span>
           <div class="sample-actions">
+            <label for="example-client" class="sample-label">Cliente de muestra</label>
+            <select id="example-client" class="button small">
+              <option value="a">Cliente A · con historial</option>
+              <option value="b">Cliente B · sin historial</option>
+            </select>
             <button type="button" class="button small" data-example="moneda">Moneda</button>
             <button type="button" class="button small" data-example="nombre">Nombre</button>
           </div>
@@ -86,6 +92,7 @@
 
         <div class="results-inner" id="results-grid" aria-busy="false">
           <div class="result-status" id="result-status" role="status" hidden></div>
+          <ul class="diagnostics" id="diagnostics" aria-label="Avisos de revisión" hidden></ul>
           <table class="matrix" aria-label="Extracción sin reglas y con reglas">
             <colgroup><col class="field-column"><col><col></colgroup>
             <thead>
@@ -100,6 +107,34 @@
         </div>
       </section>
     </div>
+    <details class="panel telemetry" id="telemetry">
+      <summary>Observabilidad local</summary>
+      <div class="telemetry-body">
+        <div class="telemetry-heading">
+          <p id="telemetry-summary" role="status"></p>
+          <button class="button small" type="button" id="telemetry-refresh">Actualizar</button>
+        </div>
+        <div class="telemetry-scroll">
+          <table class="matrix" aria-label="Trazas de la última actividad">
+            <thead><tr>
+              <th scope="col">Traza</th><th scope="col">Etapa</th><th scope="col">Resultado</th>
+              <th scope="col">Duración</th><th scope="col">Avisos</th>
+            </tr></thead>
+            <tbody id="telemetry-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
   </main>
+  <dialog class="review-dialog" id="review-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-detail">
+    <form method="dialog">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-detail"></p>
+      <ul id="dialog-issues" hidden></ul>
+      <div class="dialog-actions">
+        <button class="button primary" id="dialog-action" type="submit" autofocus>Volver</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

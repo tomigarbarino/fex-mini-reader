@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 FloatOrNone = float | None
 
 
 class LineItem(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     description: str
     quantity: FloatOrNone
     unit_price: FloatOrNone
@@ -14,6 +16,8 @@ class LineItem(BaseModel):
 
 class ExtractedInvoice(BaseModel):
     """Structured output of one document extraction."""
+
+    model_config = ConfigDict(allow_inf_nan=False)
 
     provider_name: str
     provider_cuit: str
