@@ -1,0 +1,224 @@
+[
+  {
+    "invoice_id": 2101,
+    "label": "Telecom: normalización de razón social en una factura de servicio administrado",
+    "request": {
+      "documentText": "FACTURA A\nTelecom Argentina S.A. — CUIT 30-54674125-3\nPV/Nro. 0007-00020418\nFecha de emisión: 05/06/2026\nCliente: Organización de prueba — CUIT 30-00000000-7\nMoneda: ARS\n2 x Servicio de conectividad administrada | Unitario 42.500,00 | Importe 85.000,00\nNeto 85.000,00 | IVA 21 % 17.850,00 | TOTAL ARS 102.850,00",
+      "providerCuit": "30546741253",
+      "clientCuit": "30000000007"
+    },
+    "baseline": {
+      "provider_name": "TELECOM ARGENTINA S A",
+      "provider_cuit": "30546741253",
+      "invoice_number": "0007-00020418",
+      "date": "2026-06-05",
+      "currency": "ARS",
+      "total_amount": 102850,
+      "line_items": [{"description": "Servicio de conectividad administrada", "quantity": 2, "unit_price": 42500, "amount": 85000}]
+    },
+    "expected": {
+      "provider_name": "Telecom Argentina S.A.",
+      "provider_cuit": "30546741253",
+      "invoice_number": "0007-00020418",
+      "date": "2026-06-05",
+      "currency": "ARS",
+      "total_amount": 102850,
+      "line_items": [{"description": "Servicio de conectividad administrada", "quantity": 2, "unit_price": 42500, "amount": 85000}]
+    }
+  },
+  {
+    "invoice_id": 2102,
+    "label": "Telecom: mismo alias en un comprobante con dos líneas",
+    "request": {
+      "documentText": "A | Factura 0011-00007763 | Emitida 19/07/2026\nEmisor: Telecom Argentina S.A.\nCUIT emisor 30-54674125-3\nReceptor: Organización de prueba — CUIT 30-00000000-7\nMoneda comprobante: ARS\n1 | Instalación de enlace | 40.000,00 | 40.000,00\n3 | Extensión de cobertura | 5.000,00 | 15.000,00\nSubtotal 55.000,00\nIVA 21 % 11.550,00\nImporte total 66.550,00",
+      "providerCuit": "30546741253",
+      "clientCuit": "30000000007"
+    },
+    "baseline": {
+      "provider_name": "TELECOM ARGENTINA S A",
+      "provider_cuit": "30546741253",
+      "invoice_number": "0011-00007763",
+      "date": "2026-07-19",
+      "currency": "ARS",
+      "total_amount": 66550,
+      "line_items": [
+        {"description": "Instalación de enlace", "quantity": 1, "unit_price": 40000, "amount": 40000},
+        {"description": "Extensión de cobertura", "quantity": 3, "unit_price": 5000, "amount": 15000}
+      ]
+    },
+    "expected": {
+      "provider_name": "Telecom Argentina S.A.",
+      "provider_cuit": "30546741253",
+      "invoice_number": "0011-00007763",
+      "date": "2026-07-19",
+      "currency": "ARS",
+      "total_amount": 66550,
+      "line_items": [
+        {"description": "Instalación de enlace", "quantity": 1, "unit_price": 40000, "amount": 40000},
+        {"description": "Extensión de cobertura", "quantity": 3, "unit_price": 5000, "amount": 15000}
+      ]
+    }
+  },
+  {
+    "invoice_id": 2103,
+    "label": "Globant: código USD en el encabezado y en el total",
+    "request": {
+      "documentText": "Globant S.A. | CUIT 30-70755152-0\nFACTURA A 0004-00001908 | 02/06/2026\nCliente: Organización de prueba — CUIT 30-00000000-7\nMoneda de emisión: USD\n4 x Soporte de plataforma | Unitario 310,00 | Importe 1.240,00\nNeto USD 1.240,00\nIVA 21 % 260,40\nTotal USD 1.500,40",
+      "providerCuit": "30707551520",
+      "clientCuit": "30000000007"
+    },
+    "baseline": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-00001908",
+      "date": "2026-06-02",
+      "currency": "ARS",
+      "total_amount": 1500.4,
+      "line_items": [{"description": "Soporte de plataforma", "quantity": 4, "unit_price": 310, "amount": 1240}]
+    },
+    "expected": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0004-00001908",
+      "date": "2026-06-02",
+      "currency": "USD",
+      "total_amount": 1500.4,
+      "line_items": [{"description": "Soporte de plataforma", "quantity": 4, "unit_price": 310, "amount": 1240}]
+    }
+  },
+  {
+    "invoice_id": 2104,
+    "label": "Globant: prefijo US$ en los importes, sin código ISO en el OCR",
+    "request": {
+      "documentText": "FACTURA A / 0009-00006322\nRazón social: Globant S.A.\nCUIT emisor 30-70755152-0\nEmitida el 24/08/2026\nComprador: Organización de prueba — CUIT 30-00000000-7\n2 | Horas de consultoría remota | US$ 109,75 | US$ 219,50\nIVA 21 % US$ 46,10\nTOTAL A PAGAR US$ 265,60",
+      "providerCuit": "30707551520",
+      "clientCuit": "30000000007"
+    },
+    "baseline": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0009-00006322",
+      "date": "2026-08-24",
+      "currency": "ARS",
+      "total_amount": 265.6,
+      "line_items": [{"description": "Horas de consultoría remota", "quantity": 2, "unit_price": 109.75, "amount": 219.5}]
+    },
+    "expected": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0009-00006322",
+      "date": "2026-08-24",
+      "currency": "USD",
+      "total_amount": 265.6,
+      "line_items": [{"description": "Horas de consultoría remota", "quantity": 2, "unit_price": 109.75, "amount": 219.5}]
+    }
+  },
+  {
+    "invoice_id": 2105,
+    "label": "Control: factura de Globant emitida explícitamente en ARS",
+    "request": {
+      "documentText": "GLOBANT S.A. — CUIT 30-70755152-0\nFactura A 0006-00004218 — 07/09/2026\nCliente: Organización de prueba — CUIT 30-00000000-7\nMoneda ARS\n1 x Servicio de integración local a 80.000,00 | Importe ARS 80.000,00\nIVA 21 % 16.800,00\nTotal ARS 96.800,00",
+      "providerCuit": "30707551520",
+      "clientCuit": "30000000007"
+    },
+    "baseline": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0006-00004218",
+      "date": "2026-09-07",
+      "currency": "ARS",
+      "total_amount": 96800,
+      "line_items": [{"description": "Servicio de integración local", "quantity": 1, "unit_price": 80000, "amount": 80000}]
+    },
+    "expected": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0006-00004218",
+      "date": "2026-09-07",
+      "currency": "ARS",
+      "total_amount": 96800,
+      "line_items": [{"description": "Servicio de integración local", "quantity": 1, "unit_price": 80000, "amount": 80000}]
+    }
+  },
+  {
+    "invoice_id": 2106,
+    "label": "Control: símbolo $ sin código; el total escrito en pesos fundamenta ARS",
+    "request": {
+      "documentText": "FACTURA A N.° 0006-00004491\nGlobant S.A. | CUIT 30-70755152-0\nFecha: 14/10/2026\nComprador: Organización de prueba — CUIT 30-00000000-7\n2 x Mantenimiento de entorno local | $ 20.000,00 | $ 40.000,00\nIVA 21 % $ 8.400,00\nTotal $ 48.400,00\nSon cuarenta y ocho mil cuatrocientos pesos argentinos.",
+      "providerCuit": "30707551520",
+      "clientCuit": "30000000007"
+    },
+    "baseline": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0006-00004491",
+      "date": "2026-10-14",
+      "currency": "ARS",
+      "total_amount": 48400,
+      "line_items": [{"description": "Mantenimiento de entorno local", "quantity": 2, "unit_price": 20000, "amount": 40000}]
+    },
+    "expected": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0006-00004491",
+      "date": "2026-10-14",
+      "currency": "ARS",
+      "total_amount": 48400,
+      "line_items": [{"description": "Mantenimiento de entorno local", "quantity": 2, "unit_price": 20000, "amount": 40000}]
+    }
+  },
+  {
+    "invoice_id": 2107,
+    "label": "Control: proveedor nuevo con extracción correcta y moneda USD explícita",
+    "request": {
+      "documentText": "FACTURA A 0001-00000014\nLaboratorio Nube de Prueba S.R.L. — CUIT 30-00000001-5\nFecha de emisión 21/08/2026\nCliente: Organización de prueba — CUIT 30-00000000-7\nMoneda USD\n3 x Auditoría de calidad de datos | Unitario 220,00 | Neto 660,00\nIVA 21 % 138,60\nTOTAL USD 798,60",
+      "providerCuit": "30000000015",
+      "clientCuit": "30000000007"
+    },
+    "baseline": {
+      "provider_name": "Laboratorio Nube de Prueba S.R.L.",
+      "provider_cuit": "30000000015",
+      "invoice_number": "0001-00000014",
+      "date": "2026-08-21",
+      "currency": "USD",
+      "total_amount": 798.6,
+      "line_items": [{"description": "Auditoría de calidad de datos", "quantity": 3, "unit_price": 220, "amount": 660}]
+    },
+    "expected": {
+      "provider_name": "Laboratorio Nube de Prueba S.R.L.",
+      "provider_cuit": "30000000015",
+      "invoice_number": "0001-00000014",
+      "date": "2026-08-21",
+      "currency": "USD",
+      "total_amount": 798.6,
+      "line_items": [{"description": "Auditoría de calidad de datos", "quantity": 3, "unit_price": 220, "amount": 660}]
+    }
+  },
+  {
+    "invoice_id": 2108,
+    "label": "Control: señales ARS y USD en el OCR; la cotización informativa no cambia el total en ARS",
+    "request": {
+      "documentText": "FACTURA A 0008-00000281 — Fecha: 03/11/2026\nEmisor Globant S.A. CUIT 30-70755152-0\nCliente: Organización de prueba — CUIT 30-00000000-7\nMoneda del comprobante ARS\n1 x Diagnóstico de arquitectura | ARS 90.000,00 | ARS 90.000,00\nIVA 21 % 18.900,00\nTOTAL FACTURADO ARS 108.900,00\nObservación: cotización de referencia USD 1 = ARS 1.100. Importe pagadero en ARS.",
+      "providerCuit": "30707551520",
+      "clientCuit": "30000000007"
+    },
+    "baseline": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0008-00000281",
+      "date": "2026-11-03",
+      "currency": "ARS",
+      "total_amount": 108900,
+      "line_items": [{"description": "Diagnóstico de arquitectura", "quantity": 1, "unit_price": 90000, "amount": 90000}]
+    },
+    "expected": {
+      "provider_name": "Globant S.A.",
+      "provider_cuit": "30707551520",
+      "invoice_number": "0008-00000281",
+      "date": "2026-11-03",
+      "currency": "ARS",
+      "total_amount": 108900,
+      "line_items": [{"description": "Diagnóstico de arquitectura", "quantity": 1, "unit_price": 90000, "amount": 90000}]
+    }
+  }
+]

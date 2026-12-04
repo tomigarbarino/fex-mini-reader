@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compará la extracción de una factura antes y después de aplicar las reglas de Mini Reader.">
+  <title>Comparador de facturas · Mini Reader</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/review.css">
+  <script src="/ui/review.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="wordmark"><span class="brand">FEX</span><span>Mini Reader</span></div>
+      <div class="connection" id="connection" role="status">Verificando configuración</div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Comparador de facturas</h1>
+      <p>Cargá una factura y revisá cómo cambian sus campos cuando el lector aplica las reglas aprendidas.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-heading">
+          <h2 id="input-title">Factura</h2>
+        </div>
+
+        <form id="compare-form">
+          <div class="dropzone" id="dropzone">
+            <div class="file-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+            <strong id="file-name">Arrastrá tu factura</strong>
+            <p>PDF, JPG, PNG o TXT · Hasta 20 MB</p>
+            <button class="button file-button" type="button" id="file-select">Elegir archivo</button>
+            <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" hidden>
+          </div>
+          <p class="read-status" id="read-status" aria-live="polite" hidden></p>
+
+          <div class="field">
+            <label for="ocr">Texto de la factura</label>
+            <textarea id="ocr" rows="6" maxlength="80000" placeholder="Revisá el texto extraído o pegá el OCR acá." spellcheck="false" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="cuit">CUIT del emisor</label>
+            <input id="cuit" type="text" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="00-00000000-0" required>
+            <div class="candidates" id="candidates" hidden>
+              <span>CUIT detectados</span>
+              <div id="candidate-options"></div>
+            </div>
+          </div>
+
+          <details class="manual" id="manual">
+            <summary>Usar una extracción JSON</summary>
+            <div class="field">
+              <label for="baseline-json">JSON de la extracción inicial</label>
+              <textarea id="baseline-json" rows="5" maxlength="80000" placeholder="Pegá la respuesta completa del extractor." spellcheck="false"></textarea>
+            </div>
+          </details>
+
+          <button class="button primary" id="compare" type="submit">Comparar extracción</button>
+          <p class="configuration-note" id="configuration-note"></p>
+          <div class="error" id="error" role="alert" hidden></div>
+        </form>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="results-title">
+        <div class="panel-heading result-heading">
+          <div>
+            <h2 id="results-title">Comparación</h2>
+            <p id="result-detail">Una misma extracción de Claude para las dos columnas.</p>
+          </div>
+          <span class="tag count" id="change-count" hidden></span>
+        </div>
+
+        <div class="sample-bar">
+          <span>Probar un ejemplo</span>
+          <div class="sample-actions">
+            <button type="button" class="button small" data-example="moneda">Moneda</button>
+            <button type="button" class="button small" data-example="nombre">Nombre</button>
+          </div>
+        </div>
+
+        <div class="results-inner" id="results-grid" aria-busy="false">
+          <div class="result-status" id="result-status" role="status" hidden></div>
+          <table class="matrix" aria-label="Extracción sin reglas y con reglas">
+            <colgroup><col class="field-column"><col><col></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Campo</th>
+                <th scope="col">Sin reglas</th>
+                <th scope="col" class="applied-head">Con reglas</th>
+              </tr>
+            </thead>
+            <tbody id="result-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
